@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MindMitra Nepal — Your Sanctuary for Mental Wellness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tailwind-config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="text-forest">
+
+<!-- ============ TOASTS ============ -->
+<div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 items-end"></div>
+
+<!-- ============ LOGIN / SIGNUP PAGE ============ -->
+<div id="login-page" class="min-h-screen flex items-center justify-center bg-forest px-4 py-10 relative overflow-hidden">
+  <!-- Abstract Background Elements -->
+  <div class="absolute -top-24 -right-24 w-96 h-96 bg-forest-light rounded-full opacity-40 blur-3xl blob-float"></div>
+  <div class="absolute bottom-0 left-0 w-72 h-72 bg-gold/10 rounded-full -mb-20 -ml-20 blur-2xl blob-float" style="animation-delay:-3s"></div>
+  <!-- Leaf-inspired SVG Shapes -->
+  <svg class="absolute top-10 left-10 w-32 h-32 text-gold/10 blob-float" style="animation-delay:-1.5s" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg>
+  <svg class="absolute bottom-20 right-10 w-40 h-40 text-forest-light/20 rotate-180 blob-float" style="animation-delay:-4.5s" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg>
+
+  <div id="auth-card" class="relative w-full max-w-md bg-sand rounded-3xl shadow-2xl p-8 sm:p-10 fade-in z-10 border border-white/10 my-6">
+    <div class="flex flex-col items-center mb-6">
+      <img src="images/images/mind mitra logo.PNG" alt="MindMitra Nepal Logo" class="w-20 h-20 rounded-full object-cover mb-4 shadow-md border-4 border-white">
+      <h1 class="text-2xl font-bold text-center font-display">Welcome to MindMitra Nepal</h1>
+      <p class="text-gray-500 text-sm text-center mt-1">Your safe space begins here.</p>
+    </div>
+
+    <!-- Role selector -->
+    <div id="role-tabs" class="grid grid-cols-2 gap-1 bg-gray-100 rounded-xl p-1 mb-5 text-xs sm:text-sm font-semibold">
+      <button type="button" data-role="client" class="role-tab active rounded-lg py-2.5 transition">🧑 Client</button>
+      <button type="button" data-role="counsellor" class="role-tab rounded-lg py-2.5 transition">🩺 Counsellor</button>
+    </div>
+
+    <!-- Sign in / Sign up mode tabs -->
+    <div id="auth-mode-tabs" class="relative flex mb-6 border-b border-gray-200">
+      <button type="button" data-mode="signin" class="auth-mode-tab active flex-1 pb-3 font-semibold text-sm text-center transition">Sign In</button>
+      <button type="button" data-mode="signup" class="auth-mode-tab flex-1 pb-3 font-semibold text-sm text-center transition">Sign Up</button>
+      <span id="auth-tab-indicator" class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-gold transition-transform duration-300 ease-out"></span>
+    </div>
+
+    <p id="admin-signup-note" class="hidden text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-xl p-3 mb-5 leading-relaxed">
+      🛡️ Admin accounts are created by invitation only. Sign in with the credentials your MindMitra administrator gave you.
+    </p>
+
+    <!-- Google auth -->
+    <button type="button" id="google-auth-btn" class="w-full flex items-center justify-center gap-3 border border-gray-200 bg-white rounded-xl py-3 mb-4 font-semibold text-sm text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition btn-anim shadow-sm">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.7 0-14.3 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.4C29.6 35.4 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.6 5.4C39.8 37 44 31.4 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+      <span id="google-btn-label">Continue with Google</span>
+    </button>
+    <!-- Real Google-rendered button, kept invisible unless the One Tap prompt above gets skipped/blocked -->
+    <div id="g_id_signin_fallback" class="hidden mb-4 flex justify-center"></div>
+
+    <!-- Shown once, only for a brand-new Google client sign-up, since gender/age are required fields -->
+    <div id="google-extra-fields" class="hidden space-y-4 bg-gray-50 border border-gray-100 rounded-xl p-4 mb-4">
+      <p class="text-xs text-gray-500">Almost done — we just need two more things to set up your account:</p>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="google-extra-age" type="number" min="10" max="110" placeholder="Age"
+          class="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+        <select id="google-extra-gender" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm">
+          <option value="" selected>Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </div>
+      <button type="button" id="google-extra-submit" class="w-full bg-forest text-white font-semibold py-2.5 rounded-xl btn-anim transition hover:bg-forest-dark text-sm">Finish creating my account</button>
+    </div>
+    <div id="auth-divider" class="flex items-center gap-3 mb-5 text-xs text-gray-400">
+      <span class="flex-1 h-px bg-gray-200"></span> or use your email <span class="flex-1 h-px bg-gray-200"></span>
+    </div>
+
+    <form id="login-form" class="space-y-5" novalidate>
+
+      <!-- ===== SIGN IN FIELDS ===== -->
+      <div id="signin-fields" class="space-y-5">
+        <div>
+          <label id="signin-identifier-label" class="block text-sm font-medium mb-2" for="signin-email">Email or Username</label>
+          <input id="signin-email" type="text" placeholder="you@example.com or your username"
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-sm font-medium" for="signin-password">Password</label>
+            <button type="button" id="forgot-pwd-link" class="text-xs text-forest font-semibold hover:underline">Forgot password?</button>
+          </div>
+          <div class="relative">
+            <input id="signin-password" type="password" placeholder="Your password"
+              class="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none" />
+            <button type="button" data-toggle-target="signin-password" class="toggle-pwd absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-forest transition">
+              <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SHARED SIGN UP: NAME + EMAIL ===== -->
+      <div id="signup-identity-fields" class="hidden space-y-5">
+        <div>
+          <label class="block text-sm font-medium mb-2" for="su-name">Full Name</label>
+          <input id="su-name" type="text" placeholder="e.g. Aarav Shrestha"
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2" for="su-email">Email <span class="text-gray-400 font-normal">(optional)</span></label>
+          <input id="su-email" type="email" placeholder="you@example.com"
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none" />
+        </div>
+      </div>
+
+      <!-- ===== CLIENT-ONLY SIGN UP FIELDS ===== -->
+      <div id="client-signup-fields" class="hidden space-y-5">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-2" for="su-age">Age</label>
+            <input id="su-age" type="number" min="10" max="110" placeholder="e.g. 22"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2" for="su-gender">Gender</label>
+            <select id="su-gender" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none">
+              <option value="" selected>Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Health background (medical history) -->
+        <button type="button" id="health-toggle-btn" class="w-full flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition rounded-xl px-4 py-3 text-sm font-semibold text-left">
+          <span>🩺 Health background <span class="text-gray-400 font-normal">— optional, helps Mitra &amp; your counsellor support you</span></span>
+          <span id="health-toggle-icon" class="transition-transform duration-300 shrink-0 ml-2">⌄</span>
+        </button>
+        <div id="health-fields" class="hidden space-y-4 border-l-2 border-gold/40 pl-4 ml-1">
+          <div>
+            <label class="block text-sm font-medium mb-2">Have you experienced any of the following? <span class="text-gray-400 font-normal">(select any)</span></label>
+            <div id="condition-chips" class="flex flex-wrap gap-2">
+              <button type="button" data-condition="Anxiety" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Anxiety</button>
+              <button type="button" data-condition="Depression" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Depression</button>
+              <button type="button" data-condition="PTSD / Trauma" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">PTSD / Trauma</button>
+              <button type="button" data-condition="Bipolar Disorder" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Bipolar Disorder</button>
+              <button type="button" data-condition="OCD" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">OCD</button>
+              <button type="button" data-condition="ADHD" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">ADHD</button>
+              <button type="button" data-condition="Eating Disorder" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Eating Disorder</button>
+              <button type="button" data-condition="Prefer not to say" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Prefer not to say</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-medium">Currently taking medication?</p>
+            <div class="flex gap-2">
+              <button type="button" data-yesno-group="medication" data-val="No" class="yesno-btn active rounded-full px-4 py-1.5 text-xs font-semibold border transition">No</button>
+              <button type="button" data-yesno-group="medication" data-val="Yes" class="yesno-btn rounded-full px-4 py-1.5 text-xs font-semibold border transition">Yes</button>
+            </div>
+          </div>
+          <div id="medication-detail-wrap" class="hidden">
+            <input id="medication-detail" type="text" placeholder="Which medication(s)? (optional detail)"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-medium">Currently seeing a therapist/counsellor elsewhere?</p>
+            <div class="flex gap-2">
+              <button type="button" data-yesno-group="therapy" data-val="No" class="yesno-btn active rounded-full px-4 py-1.5 text-xs font-semibold border transition">No</button>
+              <button type="button" data-yesno-group="therapy" data-val="Yes" class="yesno-btn rounded-full px-4 py-1.5 text-xs font-semibold border transition">Yes</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-2" for="health-notes">Anything else Mitra or your counsellor should know?</label>
+            <textarea id="health-notes" rows="2" placeholder="Past diagnoses, triggers, or context you'd like on file (optional)"
+              class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1.5 text-gray-500" for="emergency-name">Emergency contact name</label>
+              <input id="emergency-name" type="text" placeholder="Optional"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1.5 text-gray-500" for="emergency-phone">Emergency contact phone</label>
+              <input id="emergency-phone" type="tel" placeholder="Optional"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 text-xs text-gray-500 leading-relaxed cursor-pointer">
+            <input id="health-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#0d2b26] rounded shrink-0" />
+            I consent to MindMitra securely storing this health information to personalize my care. I can edit or delete it anytime from my profile.
+          </label>
+        </div>
+      </div>
+
+      <!-- ===== COUNSELLOR-ONLY SIGN UP FIELDS ===== -->
+      <div id="counsellor-signup-fields" class="hidden space-y-5">
+        <p class="text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-xl p-3 leading-relaxed">
+          🩺 That's all we need to get started — you'll add your workplace, experience, specialties, profile photo, and certifications right after your first sign-in.
+        </p>
+        <label class="flex items-start gap-2.5 text-xs text-gray-500 leading-relaxed cursor-pointer">
+          <input id="credential-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#0d2b26] rounded shrink-0" />
+          I understand my account will be reviewed and verified by a MindMitra admin before I can accept clients.
+        </label>
+      </div>
+
+      <!-- ===== SHARED SIGN UP PASSWORD ===== -->
+      <div id="signup-password-fields" class="hidden">
+        <label class="block text-sm font-medium mb-2" for="su-password">Password</label>
+        <div class="relative">
+          <input id="su-password" type="password" placeholder="Create a secure password"
+            class="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none" />
+          <button type="button" data-toggle-target="su-password" class="toggle-pwd absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-forest transition">
+            <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div id="pwd-validation" class="mt-3 text-xs space-y-1 text-gray-400 hidden">
+          <p id="val-length" class="flex items-center gap-2"><span class="icon">○</span> Minimum 8 characters</p>
+          <p id="val-upper" class="flex items-center gap-2"><span class="icon">○</span> One uppercase letter</p>
+          <p id="val-lower" class="flex items-center gap-2"><span class="icon">○</span> One lowercase letter</p>
+          <p id="val-number" class="flex items-center gap-2"><span class="icon">○</span> One number</p>
+          <p id="val-special" class="flex items-center gap-2"><span class="icon">○</span> One special character</p>
+        </div>
+      </div>
+
+      <p id="login-error" class="text-red-600 text-sm hidden"></p>
+
+      <button type="submit" id="auth-submit-btn" class="w-full bg-gold hover:bg-gold-dark text-forest font-bold py-3.5 rounded-xl transition btn-anim shadow-md">
+        Sign In
+      </button>
+      <p class="text-xs text-gray-400 text-center pt-1">🔒 We only use this to personalize your space. Nothing is shared.</p>
+
+      <!-- Discreet admin entry point — not a visible role tab, since admin accounts are invite-only -->
+      <button type="button" id="admin-login-link" class="w-full text-center text-xs text-gray-400 hover:text-forest transition pt-1">
+        🛡️ MindMitra admin? Sign in here
+      </button>
+      <button type="button" id="admin-back-link" class="hidden w-full text-center text-xs text-gray-400 hover:text-forest transition pt-1">
+        ← Not an admin? Back to Client / Counsellor sign in
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden">
+
+  <!-- NAV -->
+  <nav class="bg-forest text-white sticky top-0 z-40 shadow-sm">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between px-6 py-4">
+      <button data-nav="home" class="nav-link flex items-center gap-3 text-xl font-bold font-display tracking-tight">
+        <img src="images/images/mind mitra logo.PNG " alt="MindMitra Logo" class="w-9 h-9 rounded-full object-cover border border-gold/20">
+        <span class="hidden sm:inline">MindMitra Nepal</span>
+      </button>
+      <div class="hidden md:flex items-center gap-8 text-[15px]">
+        <button data-nav="home" data-role-nav="client,counsellor,admin" class="nav-link hover:text-gold transition relative group">
+          Home
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+        <button data-nav="dashboard" data-role-nav="client" class="nav-link hover:text-gold transition relative group">
+          Dashboard
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+        <button data-nav="mood" data-role-nav="client" class="nav-link hover:text-gold transition relative group">
+          Mood Tracker
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+        <button data-nav="journal" data-role-nav="client" class="nav-link hover:text-gold transition relative group">
+          Wellness Library
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+        <button data-nav="counselors" data-role-nav="client" class="nav-link hover:text-gold transition relative group">
+          Counselor Directory
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+        <button data-nav="counsellor-dashboard" data-role-nav="counsellor" class="nav-link hover:text-gold transition relative group hidden">
+          My Sessions
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+        <button data-nav="admin-dashboard" data-role-nav="admin" class="nav-link hover:text-gold transition relative group hidden">
+          Admin Panel
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gold transition-all group-hover:w-full"></span>
+        </button>
+      </div>
+      <div class="flex items-center gap-3">
+        <button data-nav="crisis" data-role-nav="client,counsellor,admin" class="hidden sm:inline-flex bg-red-600 hover:bg-red-700 transition text-white text-sm font-semibold px-4 py-2 rounded-full btn-anim">Crisis Support</button>
+        <div class="relative">
+          <button id="avatar-btn" class="w-9 h-9 rounded-full bg-gold text-forest font-bold flex items-center justify-center text-sm hover:scale-105 transition">?</button>
+          <div id="avatar-menu" class="hidden absolute right-0 mt-2 w-56 bg-white text-forest rounded-xl shadow-xl overflow-hidden slide-up">
+            <div class="px-4 py-3 border-b border-gray-100">
+              <p id="avatar-name" class="font-semibold text-sm">Guest User</p>
+              <p id="avatar-age" class="text-xs text-gray-500">Age: N/A</p>
+              <span id="avatar-role-badge" class="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wide bg-forest/10 text-forest px-2 py-0.5 rounded-full">Client</span>
+            </div>
+            <button id="health-profile-btn" data-role-nav="client" class="w-full text-left px-4 py-3 text-sm hover:bg-gray-50 transition flex items-center gap-2">🩺 Health Profile</button>
+            <button id="logout-btn" class="w-full text-left px-4 py-3 text-sm hover:bg-gray-50 transition flex items-center gap-2">↪ Log out</button>
+          </div>
+        </div>
+        <!-- Mobile hamburger -->
+        <button id="mobile-menu-btn" class="md:hidden w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/10 transition" aria-label="Open menu">
+          <svg id="hamburger-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile drawer nav -->
+  <div id="mobile-drawer-overlay" class="mobile-overlay hidden fixed inset-0 bg-black/40 z-40 md:hidden"></div>
+  <div id="mobile-drawer" class="mobile-drawer fixed top-0 right-0 h-full w-72 bg-sand z-50 shadow-2xl md:hidden flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-forest text-white">
+      <span class="font-bold font-display">Menu</span>
+      <button id="mobile-drawer-close" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/10 transition text-xl leading-none">✕</button>
+    </div>
+    <div class="flex flex-col p-3 gap-1 overflow-y-auto">
+      <button data-nav="home" data-role-nav="client,counsellor,admin" class="mobile-nav-link text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">🏠 Home</button>
+      <button data-nav="dashboard" data-role-nav="client" class="mobile-nav-link text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">📊 Dashboard</button>
+      <button data-nav="mood" data-role-nav="client" class="mobile-nav-link text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">😊 Mood Tracker</button>
+      <button data-nav="journal" data-role-nav="client" class="mobile-nav-link text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">📓 Wellness Library</button>
+      <button data-nav="counselors" data-role-nav="client" class="mobile-nav-link text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">🤝 Counselor Directory</button>
+      <button data-nav="counsellor-dashboard" data-role-nav="counsellor" class="mobile-nav-link hidden text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">🩺 My Sessions</button>
+      <button data-nav="admin-dashboard" data-role-nav="admin" class="mobile-nav-link hidden text-left px-4 py-3 rounded-xl font-medium hover:bg-gray-100 transition">🛡️ Admin Panel</button>
+      <div class="border-t border-gray-100 my-2"></div>
+      <button data-nav="crisis" data-role-nav="client,counsellor,admin" class="mobile-nav-link text-left px-4 py-3 rounded-xl font-semibold text-red-600 hover:bg-red-50 transition">🆘 Crisis Support</button>
+    </div>
+  </div>
+
+  <main>
+  <!-- ============ HOME PAGE ============ -->
+  <section id="page-home" class="page active fade-in">
+    <div class="bg-forest text-white relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-96 h-96 bg-forest-light rounded-full opacity-40 blur-3xl -mr-20 -mt-20"></div>
+      <div class="absolute bottom-0 left-0 w-72 h-72 bg-gold/5 rounded-full blur-2xl"></div>
+      <div class="max-w-[1280px] mx-auto px-6 py-16 grid md:grid-cols-2 gap-10 items-center relative">
+        <div>
+          <h1 class="text-4xl md:text-5xl font-bold font-display leading-tight mb-5">Your safe companion<br/>for mental wellness.</h1>
+          <p class="text-white/70 max-w-md mb-8">MindMitra provides a compassionate space to navigate your emotional journey with professional tools and a supportive community.</p>
+          <div class="flex flex-wrap gap-4">
+            <button data-nav="dashboard" class="bg-gold hover:bg-gold-dark text-forest font-semibold px-6 py-3 rounded-xl transition btn-anim shadow-lg">Start Your Journey</button>
+            <a href="#wellness-essentials" class="border border-white/40 hover:bg-white/10 font-semibold px-6 py-3 rounded-xl transition btn-anim">Learn More</a>
+          </div>
+        </div>
+        <!-- ============ Home page brand Card Display ============ -->
+           <div class="brand-card">
+             <div class="shape-top"></div>
+             <div class="shape-bottom"></div>
+
+             <img src="./images/images/mind mitra logo.PNG "
+              alt="MindMitra Logo"
+              class="logo-image">
+
+             <h2 class="brand-title">MindMitra</h2>
+              <p class="country">NEPAL</p>
+             <div class="divider"></div>
+              <p class="tagline">Your Companion</p>
+
+            </div>
+      </div>
+    </div>
+
+    <div id="wellness-essentials" class="max-w-[1280px] mx-auto px-6 py-16">
+      <h2 class="text-3xl font-bold font-display text-center mb-2">Wellness Essentials</h2>
+      <p class="text-gray-500 text-center max-w-xl mx-auto mb-10">A suite of interconnected tools designed for modern life in Nepal, combining clinical reliability with cultural warmth.</p>
+      <div class="grid md:grid-cols-2 gap-5">
+        <button data-nav="mood" class="text-left bg-white rounded-2xl p-7 border border-gray-100 shadow-sm card-hover">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-lg mb-4">🙂</div>
+          <h3 class="font-bold text-lg mb-1">Mood Tracker</h3>
+          <p class="text-gray-500 text-sm mb-6">Visualize your emotional patterns and identify what triggers your well-being.</p>
+          <p class="font-semibold text-sm hover:text-gold-dark transition">Track Mood →</p>
+        </button>
+        <button data-nav="chat" class="text-left bg-forest text-white rounded-2xl p-7 relative overflow-hidden shadow-sm card-hover">
+          <span class="inline-block bg-white/10 text-xs px-3 py-1 rounded-full mb-4">Always Available</span>
+          <h3 class="font-bold text-xl mb-2">AI Mitra Chatbot</h3>
+          <p class="text-white/70 text-sm mb-6 max-w-xs">Immediate emotional support, grounding exercises, and mental health resources whenever you need them.</p>
+          <span class="inline-block bg-white text-forest font-semibold text-sm px-4 py-2 rounded-lg">Start Chatting</span>
+        </button>
+        <button data-nav="journal" class="text-left bg-white rounded-2xl p-7 border border-gray-100 shadow-sm card-hover">
+          <div class="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center text-lg mb-4">📔</div>
+          <h3 class="font-bold text-lg mb-1">Daily Journal</h3>
+          <p class="text-gray-500 text-sm mb-6">A private, secure space for reflection. Express your thoughts freely.</p>
+          <span class="inline-flex items-center gap-2 text-xs bg-gray-100 px-3 py-1 rounded-full">1.2k members writing</span>
+        </button>
+        <button data-nav="counselors" class="text-left bg-white rounded-2xl p-7 border border-gray-100 shadow-sm card-hover">
+          <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-lg mb-4">🧑‍🤝‍🧑</div>
+          <h3 class="font-bold text-lg mb-1">Counselor Directory</h3>
+          <p class="text-gray-500 text-sm mb-6">Connect with certified Nepali professionals tailored to your specific needs.</p>
+          <span class="inline-flex items-center gap-2 text-xs bg-emerald-50 px-3 py-1 rounded-full">50+ Experts ↗</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-6 py-6">
+      <div class="grid md:grid-cols-2 gap-10 items-center bg-white rounded-3xl p-8 md:p-12 border border-gray-50 shadow-sm card-hover">
+        <div class="rounded-2xl h-64 bg-gradient-to-br from-emerald-100 to-gold/30 flex items-center justify-center text-5xl">🎓🤝</div>
+        <div>
+          <h3 class="text-2xl font-bold font-display mb-4">Empowering Nepal's Youth</h3>
+          <p class="text-gray-500 mb-5">Mental health remains a silent challenge for many in Nepal. MindMitra is on a mission to break the stigma and provide accessible, digital-first support for students and young professionals across the country.</p>
+          <ul class="space-y-2 text-sm">
+            <li class="flex items-center gap-2"><span class="text-gold">✔️</span> Culturally nuanced approach and local language support.</li>
+            <li class="flex items-center gap-2"><span class="text-gold">✔️</span> Partnerships with local universities and clinics.</li>
+            <li class="flex items-center gap-2"><span class="text-gold">✔️</span> End-to-end encryption for your total privacy.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-6 py-16">
+      <div class="bg-forest text-white rounded-3xl text-center py-16 px-6 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-gold/5 rounded-full blur-3xl"></div>
+        <h2 class="text-3xl md:text-4xl font-bold font-display mb-3 relative">Ready to prioritize your peace?</h2>
+        <p class="text-white/70 mb-8 relative">Join thousands of others in Nepal who are taking the first step towards a healthier mind today.</p>
+        <button data-nav="dashboard" class="bg-gold hover:bg-gold-dark text-forest font-semibold px-8 py-3 rounded-full transition btn-anim shadow-lg relative">Get Started for Free</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="page-dashboard" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10 grid md:grid-cols-[220px_1fr_320px] gap-8">
+      <aside>
+        <p class="text-xs text-gray-400 font-semibold mb-1">Dashboard</p>
+        <h2 class="text-lg font-bold mb-5">Your Wellness Journey</h2>
+        <div class="space-y-1">
+          <button data-dash-tab="mood" class="dash-tab w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 bg-gold text-forest transition">😊 Mood Tracking</button>
+          <button data-dash-tab="appointments" class="dash-tab w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 hover:bg-gray-100 transition">📅 My Appointments</button>
+          <button data-dash-tab="habits" class="dash-tab w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 hover:bg-gray-100 transition">✅ Habits</button>
+          <button data-nav="journal" class="w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 hover:bg-gray-100 transition">📄 Journal</button>
+        </div>
+        <button data-nav="journal" class="mt-8 w-full bg-forest text-white font-semibold rounded-xl py-4 flex items-center justify-center gap-2 btn-anim transition hover:bg-forest-dark">+ New Journal Entry</button>
+      </aside>
+
+      <div>
+        <h1 id="dash-greeting" class="text-4xl font-bold font-display mb-1">Namaste.</h1>
+        <p class="text-gray-500 mb-6">How are you feeling today?</p>
+
+        <div id="dash-tab-mood">
+          <div class="bg-white rounded-2xl border border-gray-100 p-6 mb-6 shadow-sm">
+            <h3 class="font-bold text-lg mb-4">Daily Check-in</h3>
+            <div id="mood-buttons" class="flex flex-wrap gap-3"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg">Weekly Trend</h3>
+              <button id="trend-range-btn" class="text-xs bg-gray-100 px-3 py-1.5 rounded-full font-medium hover:bg-gray-200 transition">Last 7 Days</button>
+            </div>
+            <svg id="trend-chart" viewBox="0 0 560 180" class="w-full h-44"></svg>
+            <div class="flex justify-between text-xs text-gray-400 mt-1" id="trend-labels"></div>
+          </div>
+        </div>
+
+        <div id="dash-tab-habits" class="hidden bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <h3 class="font-bold text-lg mb-4">Daily Habits</h3>
+          <div id="habit-list" class="space-y-3"></div>
+        </div>
+
+        <div id="dash-tab-appointments" class="hidden bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg">My Appointments</h3>
+            <button id="view-client-activity-btn" class="text-xs font-semibold text-forest hover:text-gold-dark transition">📋 Full Activity Record</button>
+          </div>
+          <div id="my-appointments-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="bg-forest text-white rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 rounded-full bg-gold text-forest flex items-center justify-center text-xl mb-3">❔</div>
+          <h3 class="font-bold text-lg mb-2">Connect with AI Mitra</h3>
+          <p class="text-white/70 text-sm mb-5">Speak with our companion for instant emotional venting and support.</p>
+          <button data-nav="chat" class="bg-gold hover:bg-gold-dark text-forest font-semibold w-full py-2.5 rounded-xl btn-anim transition">Start Chat</button>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm card-hover">
+          <div class="w-9 h-9 rounded-lg bg-gold/20 flex items-center justify-center mb-3">🩹</div>
+          <h4 class="font-bold mb-1">Book a Counselor</h4>
+          <p class="text-gray-500 text-sm mb-2">Professional help available.</p>
+          <button data-nav="counselors" class="text-sm font-semibold underline hover:text-gold-dark transition">View Directory →</button>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm card-hover">
+          <div class="h-28 bg-gradient-to-br from-emerald-800 to-forest flex items-center justify-center text-4xl">🏔️</div>
+          <div class="p-6">
+            <h4 class="font-bold mb-1">Mindful Resources</h4>
+            <p class="text-gray-500 text-sm mb-2">Learn about anxiety management and grounding techniques.</p>
+            <button data-nav="journal" class="text-sm font-semibold underline hover:text-gold-dark transition">Explore Library</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ CHAT (AI MITRA) ============ -->
+  <section id="page-chat" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-8 grid md:grid-cols-[260px_1fr] gap-6">
+      <aside class="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col justify-between shadow-sm">
+        <div>
+          <div class="flex flex-col items-center text-center mb-6">
+            <div class="w-16 h-16 rounded-full bg-gold flex items-center justify-center text-3xl mb-3">🤖</div>
+            <h3 class="font-bold text-lg">Mitra AI</h3>
+            <p class="text-gray-400 text-sm">Your Digital Sanctuary</p>
+          </div>
+          <div class="space-y-1">
+            <button data-chat-tab="active" class="chat-tab w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 bg-gold text-forest transition">💬 Active Chat</button>
+            <button data-chat-tab="history" class="chat-tab w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 hover:bg-gray-100 transition">🕘 History</button>
+            <button data-chat-tab="prefs" class="chat-tab w-full text-left px-4 py-3 rounded-xl font-medium flex items-center gap-2 hover:bg-gray-100 transition">⚙️ Preferences</button>
+          </div>
+        </div>
+        <div class="bg-gray-50 rounded-xl p-4 text-xs text-gray-500 italic">
+          Disclaimer: Mitra is an AI companion and not a diagnostic tool or substitute for professional therapy.
+        </div>
+      </aside>
+
+      <div class="bg-white rounded-2xl border border-gray-100 flex flex-col h-[720px] shadow-sm">
+        <div id="chat-panel-active" class="flex flex-col flex-1 min-h-0">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><h3 class="font-semibold">Chatting with Mitra</h3></div>
+            <div class="relative">
+              <button id="chat-menu-btn" class="text-gray-400 px-2 hover:text-forest transition">⋮</button>
+              <div id="chat-menu" class="hidden absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-xl overflow-hidden z-10 slide-up">
+                <button id="chat-clear-btn" class="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition">Clear chat</button>
+              </div>
+            </div>
+          </div>
+          <div id="chat-messages" class="flex-1 overflow-y-auto px-6 py-6 space-y-4"></div>
+          <div class="px-6 pb-3 flex gap-2 flex-wrap" id="chat-suggestions">
+            <button class="chat-suggestion-btn chip-btn border border-gray-200 rounded-full px-4 py-2 text-sm transition">I'm feeling stressed about exams</button>
+            <button class="chat-suggestion-btn chip-btn border border-gray-200 rounded-full px-4 py-2 text-sm transition">Can we do a breathing exercise?</button>
+            <button class="chat-suggestion-btn chip-btn border border-gray-200 rounded-full px-4 py-2 text-sm transition">Help me manage my anxiety</button>
+          </div>
+          <div class="px-6 pb-6">
+            <div class="flex items-center gap-2 border border-gray-200 rounded-full px-2 py-1.5 focus-within:border-forest transition">
+              <input id="chat-input" placeholder="Type your heart out..." class="flex-1 px-3 py-1.5 outline-none text-sm" />
+              <button id="chat-send-btn" class="bg-forest text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-forest-dark transition btn-anim">➤</button>
+            </div>
+            <p class="text-center text-xs text-gray-400 mt-3">🔒 ENCRYPTED &amp; PRIVATE</p>
+          </div>
+        </div>
+
+        <div id="chat-panel-history" class="hidden flex-1 overflow-y-auto px-6 py-6 space-y-3">
+          <h3 class="font-bold text-lg mb-3">Past Conversations</h3>
+          <button class="history-item w-full text-left bg-gray-50 hover:bg-gray-100 rounded-xl p-4 transition card-hover">
+            <p class="font-medium text-sm">Managing exam anxiety</p><p class="text-xs text-gray-400">3 days ago · 12 messages</p>
+          </button>
+          <button class="history-item w-full text-left bg-gray-50 hover:bg-gray-100 rounded-xl p-4 transition card-hover">
+            <p class="font-medium text-sm">Late night worries</p><p class="text-xs text-gray-400">1 week ago · 8 messages</p>
+          </button>
+        </div>
+
+        <div id="chat-panel-prefs" class="hidden flex-1 overflow-y-auto px-6 py-6 space-y-6">
+          <h3 class="font-bold text-lg">Chat Preferences</h3>
+          <div class="flex items-center justify-between">
+            <div><p class="font-medium">Tone</p><p class="text-xs text-gray-400">How Mitra responds to you</p></div>
+            <button id="pref-tone-btn" data-val="Gentle" class="pref-toggle bg-gold text-forest font-semibold px-4 py-2 rounded-full text-sm transition btn-anim">Gentle</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <div><p class="font-medium">Language</p><p class="text-xs text-gray-400">Chat language preference</p></div>
+            <button id="pref-lang-btn" data-val="English" class="pref-toggle bg-gold text-forest font-semibold px-4 py-2 rounded-full text-sm transition btn-anim">English</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COUNSELOR DIRECTORY ============ -->
+  <section id="page-counselors" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10">
+      <h1 class="text-4xl font-bold font-display mb-3">Find Your Mitra</h1>
+      <p class="text-gray-500 max-w-2xl mb-8">Connect with compassionate, licensed professionals who understand the cultural nuances of Nepal. Your journey to wellness starts with the right conversation.</p>
+
+      <div class="bg-white rounded-2xl p-5 grid md:grid-cols-[1fr_1fr_1fr_auto] gap-4 mb-10 shadow-sm border border-gray-50">
+        <div>
+          <label class="text-xs font-semibold text-gray-500 block mb-1">Location</label>
+          <select id="f-location" class="w-full rounded-xl px-3 py-2.5 border border-gray-200 outline-none focus:border-forest transition">
+            <option value="">All Nepal</option>
+            <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option><option>Pokhara</option><option>Dang</option><option>Pyuthan</option><option>Nepaljung</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500 block mb-1">Specialty</label>
+          <select id="f-specialty" class="w-full rounded-xl px-3 py-2.5 border border-gray-200 outline-none focus:border-forest transition">
+            <option value="">Any Specialty</option>
+            <option>Anxiety</option><option>Depression</option><option>Relationships</option><option>Family Counseling</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500 block mb-1">Language</label>
+          <select id="f-language" class="w-full rounded-xl px-3 py-2.5 border border-gray-200 outline-none focus:border-forest transition">
+            <option value="">Any Language</option><option>English</option><option>Nepali</option>
+          </select>
+        </div>
+        <button id="search-directory-btn" class="bg-forest text-white font-semibold px-6 py-2.5 rounded-xl self-end btn-anim transition hover:bg-forest-dark flex items-center justify-center gap-2">🔍 Search Your Counselor</button>
+      </div>
+
+      <div id="counselor-list" class="grid md:grid-cols-3 gap-6 mb-14"></div>
+
+      <div class="bg-white rounded-3xl p-10 grid md:grid-cols-2 gap-10 items-center border border-gray-50 shadow-sm">
+        <div>
+          <h3 class="text-2xl font-bold font-display mb-3">Still not sure?</h3>
+          <p class="text-gray-500 mb-6">Take our 2-minute matching quiz to find the counselor best suited for your specific needs and cultural background.</p>
+          <button id="find-match-btn" class="bg-forest text-white font-semibold px-6 py-3 rounded-xl btn-anim transition hover:bg-forest-dark">Find My Match →</button>
+        </div>
+        <div class="rounded-2xl h-52 bg-gradient-to-br from-gold/40 to-emerald-800 flex items-center justify-center text-5xl">🤝</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CRISIS SUPPORT ============ -->
+  <section id="page-crisis" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10">
+      <div class="bg-forest text-white rounded-3xl p-10 md:p-14 mb-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-gold/5 rounded-full blur-3xl"></div>
+        <h1 class="text-3xl md:text-4xl font-bold font-display max-w-xl mb-4 relative">You are not alone. Immediate support is available.</h1>
+        <p class="text-white/70 max-w-xl mb-7 relative">Our mental health professionals and support networks are here to guide you through this difficult moment. Help is just a call or a click away.</p>
+        <div class="flex flex-wrap gap-4 relative">
+          <button data-nav="chat" class="bg-gold hover:bg-gold-dark text-forest font-semibold px-6 py-3 rounded-xl btn-anim transition">💬 Talk to AI Mitra</button>
+          <a href="#services" class="border border-white/40 hover:bg-white/10 font-semibold px-6 py-3 rounded-xl transition btn-anim">View All Support Services</a>
+        </div>
+      </div>
+
+      <div id="services" class="grid md:grid-cols-3 gap-5 mb-10">
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm card-hover">
+          <span class="inline-block bg-gold/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">NATIONAL HELPLINE</span>
+          <h3 class="font-bold text-lg mb-1">National Mental Health</h3>
+          <p class="text-gray-500 text-sm mb-4">Available 24/7 for counseling and guidance.</p>
+          <a href="tel:1166" class="block text-center bg-forest text-white font-bold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">1166</a>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm card-hover">
+          <h3 class="font-bold text-lg mb-1">Urgent support</h3>
+          <p class="text-gray-500 text-sm mb-4">TUTH Crisis line for emergency interventions.</p>
+          <a href="tel:9840021212" class="block text-center bg-forest text-white font-bold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">9840021212</a>
+        </div>
+        <div class="bg-gold/10 border border-gold/40 rounded-2xl p-6 row-span-2 shadow-sm">
+          <div class="text-2xl mb-2">🤖</div>
+          <h3 class="font-bold text-lg mb-2">Talk to Mitra</h3>
+          <p class="text-sm text-gray-600 mb-4">Not ready to call? Chat with our compassionate AI. Mitra can provide grounding exercises and non-diagnostic support in this difficult time.</p>
+          <div class="bg-white rounded-xl p-3 text-xs text-gray-600 mb-2">"I'm feeling very overwhelmed right now..."</div>
+          <div class="bg-gold/30 rounded-xl p-3 text-xs mb-4">"I am here for you. Take a deep breath. Would you like to try a grounding exercise together?"</div>
+          <button data-nav="chat" class="w-full bg-gold hover:bg-gold-dark text-forest font-semibold py-3 rounded-xl mb-2 btn-anim transition">➤ Start Secure Chat</button>
+          <p class="text-center text-[11px] text-gray-400">100% CONFIDENTIAL • END-TO-END ENCRYPTED</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm card-hover">
+          <h3 class="font-bold text-lg mb-1">Nepal Police</h3>
+          <p class="text-gray-500 text-sm mb-4">For immediate safety or physical assistance.</p>
+          <a href="tel:100" class="block text-center bg-forest text-white font-bold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">100</a>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm card-hover">
+          <h3 class="font-bold text-lg mb-1">National Women's Comm.</h3>
+          <p class="text-gray-500 text-sm mb-4">Support for women and domestic safety.</p>
+          <a href="tel:1145" class="block text-center bg-forest text-white font-bold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">1145</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MOOD TRACKER ============ -->
+  <section id="page-mood" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10 grid md:grid-cols-[1fr_340px] gap-8">
+      <div>
+        <h1 class="text-4xl font-bold font-display mb-1">Your Emotional Landscape</h1>
+        <p class="text-gray-500 mb-6">Reflect on your journey. Awareness is the first step toward lasting peace.</p>
+
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 mb-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="cal-month-label" class="font-bold text-lg">Month Year</h3>
+            <div class="flex gap-2">
+              <button id="cal-prev" class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-gray-50 transition">‹</button>
+              <button id="cal-next" class="w-8 h-8 rounded-lg border border-gray-200 hover:bg-gray-50 transition">›</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 text-center text-xs text-gray-400 mb-2">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-gray-100 p-5 flex items-center gap-3 shadow-sm card-hover">
+            <div class="w-9 h-9 rounded-full bg-forest text-white flex items-center justify-center">🌙</div>
+            <div><p class="text-xs text-gray-400">Sleep</p><p class="font-bold">8h</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-100 p-5 flex items-center gap-3 shadow-sm card-hover">
+            <div class="w-9 h-9 rounded-full bg-forest text-white flex items-center justify-center">💧</div>
+            <div><p class="text-xs text-gray-400">Water</p><p class="font-bold">2L</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-100 p-5 flex items-center gap-3 shadow-sm card-hover">
+            <div class="w-9 h-9 rounded-full bg-forest text-white flex items-center justify-center">🏃</div>
+            <div><p class="text-xs text-gray-400">Exercise</p><p class="font-bold">30m</p></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="bg-forest text-white rounded-2xl p-6 shadow-sm">
+          <h3 class="font-bold mb-2">✨ Today's Insights</h3>
+          <p id="insight-text" class="text-sm text-white/80 mb-5">You've been feeling fairly balanced lately. Keep up the great work!</p>
+          <p class="text-xs text-white/50 mb-2">Mood Trend (Weekly)</p>
+          <div id="insight-bars" class="flex items-end gap-1.5 h-16"></div>
+        </div>
+        <div class="bg-gold/20 rounded-2xl p-6 shadow-sm border border-gold/30">
+          <h3 class="font-bold mb-2">Daily Reflection</h3>
+          <p class="text-sm text-gray-600 mb-3">What is one thing that made you smile today, however small?</p>
+          <textarea id="mood-reflection" rows="3" class="w-full rounded-xl border border-gray-200 p-3 mb-3 outline-none focus:border-forest transition resize-none" placeholder="Write your thoughts here..."></textarea>
+          <button id="mood-save-btn" class="w-full bg-forest text-white font-semibold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">Save Entry</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ WELLNESS LIBRARY / JOURNAL ============ -->
+  <section id="page-journal" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10 grid md:grid-cols-[220px_1fr_320px] gap-8">
+      <aside>
+        <button data-nav="dashboard" class="text-xs text-gray-400 font-semibold mb-1 block hover:text-forest transition">← Dashboard</button>
+        <p class="text-lg font-bold mb-5">Your Wellness Journey</p>
+        <button id="journal-new-btn" class="w-full bg-gold hover:bg-gold-dark text-forest font-semibold rounded-xl py-3 mb-6 btn-anim transition">📝 New Journal Entry</button>
+        <p class="text-xs font-semibold text-gray-400 mb-3">RECENT ENTRIES</p>
+        <div id="journal-entries" class="space-y-2"></div>
+        <div class="mt-8 bg-gray-50 rounded-xl p-4">
+          <p class="text-sm font-semibold mb-2" id="streak-label">3 Day Streak</p>
+          <div class="w-full bg-gray-200 rounded-full h-2"><div id="streak-bar" class="bg-gold h-2 rounded-full transition-all duration-500" style="width:60%"></div></div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="flex items-start justify-between mb-1 flex-wrap gap-3">
+          <div>
+            <h1 class="text-4xl font-bold font-display">Daily Reflection</h1>
+            <p id="journal-date" class="text-gray-500">January 14, 2026</p>
+          </div>
+          <div id="journal-mood-picker" class="flex gap-2 bg-gray-50 rounded-full p-1.5"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-6 mt-4 shadow-sm">
+          <textarea id="journal-textarea" rows="10" class="w-full outline-none resize-none" placeholder="What's on your mind today? This space is private and secure..."></textarea>
+          <div class="flex items-center justify-between border-t border-gray-100 pt-4 mt-2">
+            <div class="flex items-center gap-3 text-gray-400">
+              <button id="fmt-bold" class="font-bold hover:text-forest transition">B</button>
+              <button id="fmt-italic" class="italic hover:text-forest transition">I</button>
+              <button id="fmt-list" class="hover:text-forest transition">☰</button>
+            </div>
+            <div class="flex items-center gap-4">
+              <span id="journal-wordcount" class="text-xs text-gray-400">0 words</span>
+              <button id="journal-save-btn" class="bg-forest text-white font-semibold px-5 py-2.5 rounded-xl btn-anim transition hover:bg-forest-dark">🔒 Save Entry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="bg-sand border border-gold/40 rounded-2xl p-5">
+          <p class="text-xs text-gray-500 font-semibold tracking-wide mb-2">💡 NEED A STARTING POINT?</p>
+          <p id="reflection-prompt" class="text-sm italic text-forest mb-3">"..."</p>
+          <button id="new-prompt-btn" class="text-xs font-semibold text-forest hover:text-gold-dark transition">🔄 Try another prompt</button>
+        </div>
+        <div class="bg-forest text-white rounded-2xl p-6 shadow-sm">
+          <p class="text-xs text-gold font-semibold tracking-wide mb-2">✨ SENTIMENT SUMMARY</p>
+          <p id="sentiment-text" class="text-sm text-white/80 mb-4">As you write, I'll provide a gentle reflection on your emotional patterns and themes here. Your thoughts are safe and encrypted.</p>
+          <span id="sentiment-badge" class="inline-block bg-white/10 text-xs px-3 py-1 rounded-full">PENDING ANALYSIS</span>
+        </div>
+        <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
+          <p class="text-sm font-semibold mb-1">✉️ Letter to Future Self</p>
+          <p class="text-xs text-gray-500 mb-3">Write something now, seal it, and open it on a date you choose.</p>
+          <button id="open-future-letter-btn" class="w-full bg-gold hover:bg-gold-dark text-forest text-sm font-semibold py-2.5 rounded-xl btn-anim transition">Write a Letter</button>
+        </div>
+        <div class="border border-dashed border-gray-300 rounded-2xl p-5 text-xs text-gray-500 flex gap-2">
+          <span>🛡️</span><span>End-to-end encrypted. Your entries are private. No one at MindMitra Nepal can read your personal journals.</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ COUNSELLOR DASHBOARD ============ -->
+  <section id="page-counsellor-dashboard" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-3xl font-bold font-display mb-1">Welcome back, <span id="counsellor-dash-name">Counsellor</span></h1>
+          <p class="text-gray-500">Here's what's on your schedule.</p>
+        </div>
+        <span id="counsellor-verification-badge" class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-full">⏳ Verification pending — an admin will review your profile shortly</span>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm card-hover fade-in">
+          <p id="stat-upcoming" class="text-3xl font-bold">–</p>
+          <p class="text-gray-500 text-sm mt-1">Upcoming confirmed sessions</p>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm card-hover fade-in" style="animation-delay:.05s">
+          <p id="stat-clients" class="text-3xl font-bold">–</p>
+          <p class="text-gray-500 text-sm mt-1">Total clients</p>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm card-hover fade-in" style="animation-delay:.1s">
+          <p id="stat-rating" class="text-3xl font-bold">–</p>
+          <p class="text-gray-500 text-sm mt-1">Average client rating</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-[1.3fr_1fr] gap-6 mb-6">
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg">Client Requests</h3>
+            <button id="counsellor-activity-btn" class="text-xs font-semibold text-forest hover:text-gold-dark transition">📋 Activity Record</button>
+          </div>
+          <div id="counsellor-clients-list" class="space-y-3"></div>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <h3 class="font-bold text-lg mb-4">Availability</h3>
+            <p class="text-sm text-gray-500 mb-4">Toggle the days you're open for new bookings.</p>
+            <div id="avail-days-wrap" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-lg">Insights</h3>
+              <div class="flex gap-1 text-xs font-semibold">
+                <button data-insight-range="weekly" class="insight-range-btn active px-2.5 py-1 rounded-full">Weekly</button>
+                <button data-insight-range="monthly" class="insight-range-btn px-2.5 py-1 rounded-full">Monthly</button>
+              </div>
+            </div>
+            <div id="counsellor-insights" class="space-y-2 text-sm"></div>
+          </div>
+          <button id="edit-counsellor-profile-btn" class="w-full border border-forest text-forest font-semibold py-2.5 rounded-xl btn-anim transition hover:bg-forest hover:text-white text-sm">✏️ Edit My Profile</button>
+        </div>
+      </div>
+      <p class="text-xs text-gray-400">Client identities are only visible to you once they've requested an appointment with you — per MindMitra's privacy policy, their journal and AI Mitra chats are never shared.</p>
+    </div>
+  </section>
+
+
+  <!-- ============ ADMIN PANEL ============ -->
+  <section id="page-admin-dashboard" class="page">
+    <div class="max-w-[1280px] mx-auto px-6 py-10">
+      <h1 class="text-3xl font-bold font-display mb-1">Admin Panel</h1>
+      <p class="text-gray-500 mb-8">Platform oversight for MindMitra Nepal.</p>
+
+      <div class="grid md:grid-cols-4 gap-5 mb-10">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm fade-in">
+          <p class="text-2xl font-bold">1,284</p><p class="text-gray-500 text-xs mt-1">Registered clients</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm fade-in" style="animation-delay:.05s">
+          <p class="text-2xl font-bold">37</p><p class="text-gray-500 text-xs mt-1">Active counsellors</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm fade-in" style="animation-delay:.1s">
+          <p class="text-2xl font-bold">3</p><p class="text-gray-500 text-xs mt-1">Pending verifications</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-red-100 bg-red-50 shadow-sm fade-in" style="animation-delay:.15s">
+          <p class="text-2xl font-bold text-red-600">1</p><p class="text-red-500 text-xs mt-1">Open crisis alert</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-[1.2fr_1fr] gap-6">
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h3 class="font-bold text-lg mb-4">Pending Counsellor Verifications</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-gray-50 rounded-xl p-4">
+              <div><p class="font-medium text-sm">Ramesh Adhikari</p><p class="text-xs text-gray-400">License NPC-2026-0442 · submitted 2 days ago</p></div>
+              <div class="flex gap-2">
+                <button class="text-xs font-semibold bg-forest text-white px-3 py-1.5 rounded-full btn-anim">Approve</button>
+                <button class="text-xs font-semibold border border-gray-200 px-3 py-1.5 rounded-full hover:bg-gray-100 transition">Review</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-gray-50 rounded-xl p-4">
+              <div><p class="font-medium text-sm">Sabina K.C.</p><p class="text-xs text-gray-400">License NPC-2026-0451 · submitted 1 day ago</p></div>
+              <div class="flex gap-2">
+                <button class="text-xs font-semibold bg-forest text-white px-3 py-1.5 rounded-full btn-anim">Approve</button>
+                <button class="text-xs font-semibold border border-gray-200 px-3 py-1.5 rounded-full hover:bg-gray-100 transition">Review</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-red-100 shadow-sm p-6">
+          <h3 class="font-bold text-lg mb-4 text-red-600">Crisis Escalation Log</h3>
+          <div class="bg-red-50 border border-red-100 rounded-xl p-4">
+            <p class="font-medium text-sm text-red-700">Session flagged by AI Mitra risk check</p>
+            <p class="text-xs text-red-500 mt-1">Today · 9:42 AM · Routed to on-call counsellor</p>
+          </div>
+          <p class="text-xs text-gray-400 mt-4">Crisis flags are anonymized wherever possible and handled per your organization's escalation protocol.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- Floating action icons: AI Mitra (robot) + Community — two distinct icons, bottom-right -->
+  <div id="floating-icons" class="fixed bottom-8 right-8 z-40 flex flex-col items-end gap-4">
+    <button id="floating-community-btn" data-role-nav="client,counsellor" class="floating-chat-btn w-14 h-14 rounded-full bg-forest hover:bg-forest-dark text-white shadow-2xl flex items-center justify-center text-2xl" title="Community" aria-label="Open Community">
+      👥
+    </button>
+    <button id="floating-chat-btn" data-role-nav="client" class="floating-chat-btn w-16 h-16 rounded-full bg-gold hover:bg-gold-dark text-forest shadow-2xl flex items-center justify-center text-3xl" title="Talk to AI Mitra" aria-label="Open AI Mitra chat">
+      🤖
+    </button>
+  </div>
+
+  <!-- Community modal — reachable from anywhere via the floating icon -->
+  <div id="modal-community" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4 py-8">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-7 relative max-h-[85vh] flex flex-col">
+      <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+      <h3 class="font-bold text-lg mb-1">Community</h3>
+      <p class="text-xs text-gray-400 mb-4">Public space — anything posted here is visible to other MindMitra members.</p>
+      <div id="community-modal-feed" class="flex-1 overflow-y-auto space-y-3 mb-4"></div>
+      <div class="flex gap-2">
+        <input id="community-modal-input" placeholder="Share something supportive..." class="flex-1 border border-gray-200 rounded-xl px-4 py-2 outline-none focus:border-forest text-sm" />
+        <button id="community-modal-send" class="bg-forest text-white font-semibold px-4 py-2 rounded-xl btn-anim">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER (shared) -->
+  <footer class="bg-white border-t border-gray-100 mt-6">
+    <div class="max-w-[1280px] mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-sm">
+      <p class="font-bold flex items-center gap-2">
+        <img src="images/images/mind mitra logo.PNG" alt="MindMitra Logo" class="w-6 h-6 rounded-full">
+        MindMitra Nepal
+      </p>
+      <div class="flex gap-6 text-gray-500">
+        <button class="footer-link hover:text-forest transition">About</button>
+        <button class="footer-link hover:text-forest transition">Terms & Conditions</button>
+        <button class="footer-link hover:text-forest transition">Privacy Policy</button>
+        <button class="footer-link hover:text-forest transition">Contact</button>
+        <button data-nav="crisis" class="text-gold-dark font-semibold hover:text-gold transition">Get Help Now</button>
+      </div>
+      <p class="text-gray-400">© 2026 MindMitra Nepal</p>
+    </div>
+  </footer>
+  <!-- Footer info modal — About / Terms / Privacy / Contact content -->
+  <div id="modal-footer-info" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4 py-8">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-7 relative max-h-[85vh] overflow-y-auto">
+      <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+      <h3 id="footer-info-title" class="font-bold text-lg mb-3"></h3>
+      <div id="footer-info-body" class="text-sm text-gray-600 leading-relaxed space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+  <!-- Counsellor profile setup — shown on first login until required fields are filled (spec §3.2) -->
+  <div id="modal-counsellor-setup" class="hidden fixed inset-0 modal-backdrop z-[95] flex items-center justify-center px-4 py-8">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-7 relative max-h-[90vh] overflow-y-auto">
+      <h3 class="font-bold text-lg mb-1">Complete Your Counsellor Profile</h3>
+      <p class="text-xs text-gray-500 mb-5">Clients will see this once an admin verifies your account.</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Workplace / Facility</label>
+          <input id="cs-workplace" type="text" placeholder="e.g. TUTH Psychiatry Dept" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Experience</label>
+            <input id="cs-experience" type="text" placeholder="e.g. 6 years" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Location</label>
+            <input id="cs-location" type="text" placeholder="e.g. Kathmandu" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">Specialties <span class="text-gray-400 font-normal">(comma separated)</span></label>
+          <input id="cs-specialties" type="text" placeholder="e.g. Anxiety, Trauma, Family Counseling" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5">WhatsApp Contact Number</label>
+          <input id="cs-whatsapp" type="tel" placeholder="e.g. 9779812345678" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest text-sm" />
+          <p class="text-[11px] text-gray-400 mt-1">🔒 Only shared with a client after they confirm an appointment with you.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Profile Photo</label>
+            <input id="cs-image-input" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Certification</label>
+            <input id="cs-cert-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" class="w-full text-xs" />
+          </div>
+        </div>
+        <p id="cs-upload-status" class="text-xs text-gray-400"></p>
+        <button id="cs-save-btn" class="w-full bg-forest text-white font-semibold py-3 rounded-xl btn-anim">Save Profile</button>
+        <button id="cs-later-btn" class="w-full text-xs text-gray-400 hover:text-forest transition">I'll finish this later</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Rate a completed appointment -->
+  <div id="modal-rate" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4 py-8">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-7 relative">
+      <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+      <h3 class="font-bold text-lg mb-1">Rate your session</h3>
+      <p id="rate-counselor-name" class="text-sm text-gray-500 mb-4"></p>
+      <div id="rate-stars" class="flex gap-2 text-3xl mb-4 justify-center"></div>
+      <textarea id="rate-review" rows="3" placeholder="Optional review..." class="w-full rounded-xl border border-gray-200 p-3 mb-4 outline-none focus:border-forest text-sm resize-none"></textarea>
+      <button id="rate-submit-btn" class="w-full bg-forest text-white font-semibold py-3 rounded-xl btn-anim">Submit Rating</button>
+    </div>
+  </div>
+
+  <!-- Activity record (client bookings / counsellor completed sessions) -->
+  <div id="modal-activity" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4 py-8">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-7 relative max-h-[85vh] overflow-y-auto">
+      <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+      <h3 id="activity-modal-title" class="font-bold text-lg mb-4">Activity Record</h3>
+      <div id="activity-modal-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+
+  <!-- Letter to Future Self modal -->
+  <div id="modal-future-letter" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4 py-8">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-7 relative max-h-[85vh] overflow-y-auto">
+      <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+      <h3 class="font-bold text-lg mb-1">✉️ Letter to Your Future Self</h3>
+      <div class="flex gap-1 bg-gray-100 rounded-xl p-1 mb-5 text-sm font-semibold w-fit">
+        <button type="button" data-fl-tab="write" class="fl-tab active px-4 py-2 rounded-lg transition">Write New</button>
+        <button type="button" data-fl-tab="mine" class="fl-tab px-4 py-2 rounded-lg transition">My Letters</button>
+      </div>
+
+      <div id="fl-panel-write">
+        <label class="block text-sm font-medium mb-2">When should this open?</label>
+        <input id="fl-unlock-date" type="date" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest mb-4 text-sm" />
+        <label class="block text-sm font-medium mb-2">Dear future me...</label>
+        <textarea id="fl-text" rows="6" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-forest text-sm resize-none mb-4" placeholder="Write whatever you'd like your future self to read..."></textarea>
+        <button id="fl-seal-btn" class="w-full bg-forest text-white font-semibold py-3 rounded-xl btn-anim">🔒 Seal This Letter</button>
+      </div>
+
+      <div id="fl-panel-mine" class="hidden space-y-3"></div>
+    </div>
+  </div>
+
+<div id="modal-booking" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-7 relative">
+    <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+    <div id="booking-content"></div>
+  </div>
+</div>
+
+<div id="modal-quiz" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-7 relative">
+    <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+    <div id="quiz-content"></div>
+  </div>
+</div>
+
+<div id="modal-breathing" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4">
+  <div class="bg-forest text-white rounded-3xl max-w-sm w-full p-8 text-center relative">
+    <button class="modal-close absolute top-4 right-5 text-white/60 text-xl hover:text-white transition">✕</button>
+    <h3 class="font-bold text-lg mb-8">Grounding Exercise</h3>
+    <div class="flex items-center justify-center mb-8">
+      <div id="breathe-circle" class="breathe-circle w-28 h-28 rounded-full bg-forest-light border-4 border-gold"></div>
+    </div>
+    <p id="breathe-text" class="text-xl font-semibold mb-2">Get ready...</p>
+    <p id="breathe-sub" class="text-white/60 text-sm">Follow the circle</p>
+  </div>
+</div>
+
+<div id="modal-quickmood" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-7 relative">
+    <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+    <h3 class="font-bold text-lg mb-4">Quick Mood Entry</h3>
+    <div id="quickmood-picker" class="flex gap-2 mb-4"></div>
+    <textarea id="quickmood-note" rows="3" class="w-full rounded-xl border border-gray-200 p-3 mb-4 outline-none focus:border-forest transition resize-none" placeholder="Add a note (optional)"></textarea>
+    <button id="quickmood-save" class="w-full bg-forest text-white font-semibold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">Save Mood</button>
+  </div>
+</div>
+
+<div id="modal-healthprofile" class="hidden fixed inset-0 modal-backdrop z-[90] flex items-center justify-center px-4 py-8">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-7 relative max-h-[85vh] overflow-y-auto">
+    <button class="modal-close absolute top-4 right-5 text-gray-400 text-xl hover:text-forest transition">✕</button>
+    <h3 class="font-bold text-lg mb-1">Your Health Profile</h3>
+    <p class="text-xs text-gray-400 mb-5">Only you, and any counsellor you book with, can see this. Update it anytime.</p>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-2">Conditions on file</label>
+        <div id="hp-condition-chips" class="flex flex-wrap gap-2">
+          <button type="button" data-condition="Anxiety" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Anxiety</button>
+          <button type="button" data-condition="Depression" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Depression</button>
+          <button type="button" data-condition="PTSD / Trauma" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">PTSD / Trauma</button>
+          <button type="button" data-condition="Bipolar Disorder" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Bipolar Disorder</button>
+          <button type="button" data-condition="OCD" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">OCD</button>
+          <button type="button" data-condition="ADHD" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">ADHD</button>
+          <button type="button" data-condition="Eating Disorder" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Eating Disorder</button>
+          <button type="button" data-condition="Prefer not to say" class="condition-chip chip-select rounded-full px-3.5 py-1.5 text-xs font-semibold border border-gray-200 transition">Prefer not to say</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium">Currently taking medication?</p>
+        <div class="flex gap-2">
+          <button type="button" data-yesno-group="hp-medication" data-val="No" class="yesno-btn active rounded-full px-4 py-1.5 text-xs font-semibold border transition">No</button>
+          <button type="button" data-yesno-group="hp-medication" data-val="Yes" class="yesno-btn rounded-full px-4 py-1.5 text-xs font-semibold border transition">Yes</button>
+        </div>
+      </div>
+      <div id="hp-medication-detail-wrap" class="hidden">
+        <input id="hp-medication-detail" type="text" placeholder="Which medication(s)?"
+          class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+      </div>
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium">Seeing a therapist/counsellor elsewhere?</p>
+        <div class="flex gap-2">
+          <button type="button" data-yesno-group="hp-therapy" data-val="No" class="yesno-btn active rounded-full px-4 py-1.5 text-xs font-semibold border transition">No</button>
+          <button type="button" data-yesno-group="hp-therapy" data-val="Yes" class="yesno-btn rounded-full px-4 py-1.5 text-xs font-semibold border transition">Yes</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2" for="hp-notes">Notes for Mitra / your counsellor</label>
+        <textarea id="hp-notes" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm resize-none"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium mb-1.5 text-gray-500" for="hp-emergency-name">Emergency contact name</label>
+          <input id="hp-emergency-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1.5 text-gray-500" for="hp-emergency-phone">Emergency contact phone</label>
+          <input id="hp-emergency-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-forest focus:ring-2 focus:ring-forest/10 transition outline-none text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button id="hp-save-btn" class="flex-1 bg-forest text-white font-semibold py-3 rounded-xl btn-anim transition hover:bg-forest-dark">Save Changes</button>
+        <button id="hp-delete-btn" class="px-4 py-3 rounded-xl border border-red-200 text-red-600 text-sm font-semibold hover:bg-red-50 transition btn-anim">Delete All</button>
+      </div>
+      <p class="text-xs text-gray-400 text-center">🔒 Stored securely. You can delete this information at any time.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
